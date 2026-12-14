@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Persistent Element Zapper</title><link rel="stylesheet" href="ui.css"></head>
+<body class="popup">
+  <header class="brand"><img src="icons/icon48.png" alt=""><div><div class="eyebrow">A quieter web</div><h1>Persistent Element Zapper</h1></div></header>
+  <div class="site"><span class="muted">CURRENT SITE</span><strong id="hostname">Loading…</strong></div>
+  <button id="pick" class="primary" disabled>Pick elements to hide</button>
+  <div class="instructions">Alt + Shift + Z to pick · Esc to finish</div>
+  <div class="row spread controls"><label class="row"><input id="enabled" type="checkbox" disabled> Hide saved elements on this site</label></div>
+  <div class="row spread list-heading"><h2>Site filters</h2><span id="count" class="pill">0 filters</span></div>
+  <div id="rules"></div>
+  <footer class="row spread"><button id="undo" class="small" disabled>Undo last hide</button><button id="manage" class="link">Manage all filters ↗</button></footer>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <script src="lib/rules.js"></script><script src="ui.js"></script><script src="popup.js"></script>
+</body></html>

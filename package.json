@@ -1,0 +1,11 @@
+{
+  "name": "persistent-element-zapper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A dependency-free Manifest V3 cosmetic element blocker.",
+  "scripts": {
+    "test": "node --test --test-isolation=none tests/rules.test.cjs",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "engines": { "node": ">=22" }
+}

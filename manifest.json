@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Persistent Element Zapper",
+  "version": "1.0.0",
+  "description": "Point, click, and permanently hide page elements with a local, editable filter list.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "Persistent Element Zapper", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" } },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "options_page": "options.html",
+  "commands": {
+    "start-picker": {
+      "suggested_key": { "default": "Alt+Shift+Z" },
+      "description": "Start or stop the element zapper"
+    }
+  },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["lib/rules.js", "lib/selector.js", "content.js"],
+    "run_at": "document_start",
+    "all_frames": true
+  }]
+}

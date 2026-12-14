@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Filter list · Persistent Element Zapper</title><link rel="stylesheet" href="ui.css"></head>
+<body class="options">
+  <header><div class="row spread wrap"><div class="brand"><img src="icons/icon48.png" alt=""><div><div class="eyebrow">Persistent Element Zapper</div><h1>Your filter list</h1></div></div><span id="count" class="pill">0 filters</span></div><p class="muted">Less clutter, every time you visit. Filters apply to the exact hostname shown and stay on this browser until you delete them.</p></header>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <main class="grid">
+    <section class="card"><h2>Saved filters</h2><label for="search" class="visually-hidden">Search by site or selector</label><input id="search" type="search" placeholder="Search sites or selectors…"><div id="rules"></div></section>
+    <aside class="sidebar">
+      <section class="card"><h2 id="editor-heading">Add a filter</h2><form id="editor"><label class="field">Hostname<input id="host" required placeholder="example.com" spellcheck="false" autocomplete="off"></label><label class="field">CSS selector<textarea id="selector" rows="3" required placeholder=".sidebar-promotion" spellcheck="false"></textarea></label><div class="row"><button class="primary" id="save" type="submit">Save filter</button><button id="cancel" type="button" hidden>Cancel</button></div></form></section>
+      <section class="card"><h2>Backup & import</h2><p class="muted">JSON backups preserve disabled filters and paused sites. Imports merge with your existing list.</p><div class="row wrap"><button id="export" class="small">Export JSON</button><button id="export-text" class="small">Export text</button><label class="file-button small">Import file<input id="file" class="visually-hidden" type="file" accept=".json,.txt,application/json,text/plain"></label></div><details><summary>Paste filters</summary><label class="visually-hidden" for="import-text">JSON backup or hostname##selector rules</label><textarea id="import-text" rows="5" placeholder="example.com##.sidebar-promotion" spellcheck="false"></textarea><button id="import" class="small">Import filters</button></details><p class="muted" style="margin:14px 0 0">Text format: <code>hostname##selector</code>. Standard CSS only; network filters and uBlock procedural operators are unsupported.</p></section>
+      <section id="paused-card" class="card" hidden><h2>Paused sites</h2><div id="paused"></div></section>
+      <section class="card"><h2>Pick from a page</h2><p class="muted">Open the toolbar popup or press Alt+Shift+Z on a website. Click to hide and save. Scroll up to select a larger parent, down to go back. Press Esc to finish.</p><p class="muted" style="margin-bottom:0">Deletion, toggles, and edits take effect in open pages. No account, analytics, or server. This is cosmetic hiding; resources can still load.</p></section>
+    </aside>
+  </main>
+  <script src="lib/rules.js"></script><script src="ui.js"></script><script src="options.js"></script>
+</body></html>
