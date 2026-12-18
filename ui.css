@@ -68,3 +68,6 @@ label.field input, label.field textarea { margin-top: 7px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 [hidden] { display: none !important; }
 @media (max-width: 780px) { .options .grid { grid-template-columns: 1fr; } .options { padding: 25px 16px; } }
+
+.lifetime-stat { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 15px; margin: 18px 0; border: 1px solid #2b3b33; border-radius: 10px; background: #141f1a; }
+.lifetime-stat strong { color: #83efbc; font-size: 22px; font-variant-numeric: tabular-nums; }

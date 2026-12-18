@@ -23,6 +23,12 @@ The picker intercepts clicks so selecting a link does not follow it. Picking on 
 
 Customize or reassign the shortcut at `chrome://extensions/shortcuts` (or your browser's equivalent) if another app or extension uses it.
 
+## Lifetime blocks
+
+The popup and filter manager show one global **Lifetime blocks** total across all sites and frames. Each DOM element matching an active saved filter counts once per document load, including dynamically inserted elements and elements that acquire matching attributes later. Overlapping filters, unrelated page mutations, reinserting the same DOM node, and pausing/resuming do not count that node again. A reload or newly created replacement element can add another block. This measures cosmetic element matches, not blocked network requests or necessarily visible ads.
+
+The total starts at zero with this update; earlier blocks cannot be reconstructed. It persists locally across browser restarts, and Undo or deleting filters does not subtract historical blocks. Filter imports/exports do not modify or include this device's total. Uninstalling the extension or clearing its data resets it.
+
 ## Manage filters
 
 The toolbar popup shows the current site's filters. Disable individual rules, delete rules, pause all hiding for the site, or remove its most recently added filter with **Undo last hide**. Deleted or disabled rules immediately restore matching elements in open tabs.

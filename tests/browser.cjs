@@ -224,6 +224,38 @@ body{font:16px system-ui;margin:30px;background:#f2f5f3;color:#182a20}.block{pad
     assert.equal(backup.rules.length, (await getState()).rules.length);
     pass("search, deletion, and JSON backup export work through the filter manager");
 
+    // Isolate statistics assertions on a hostname without active matches.
+    const trackerPage = await context.newPage();
+    await trackerPage.goto(`http://localhost:${port}/tracker`);
+    await send({ type: "ADD_RULE", hostname: "localhost", selector: ".tracked" });
+    await send({ type: "ADD_RULE", hostname: "localhost", selector: ".overlap" });
+    await options.waitForTimeout(300); // Let earlier page/frame reports settle.
+    const total = () => options.evaluate(async () => (await chrome.storage.local.get("lifetimeBlocks")).lifetimeBlocks || 0);
+    const baseline = await total();
+    await trackerPage.evaluate(() => {
+      const first = document.createElement("div"); first.className = "tracked overlap"; first.id = "tracked-first";
+      const second = document.createElement("div"); second.id = "tracked-second";
+      document.body.append(first, second);
+    });
+    await options.waitForFunction(async expected => (await chrome.storage.local.get("lifetimeBlocks")).lifetimeBlocks === expected, baseline + 1);
+    await trackerPage.evaluate(() => document.querySelector("#tracked-second").className = "tracked");
+    await options.waitForFunction(async expected => (await chrome.storage.local.get("lifetimeBlocks")).lifetimeBlocks === expected, baseline + 2);
+    await send({ type: "TOGGLE_SITE", hostname: "localhost" });
+    await hidden(trackerPage, "#tracked-first", false);
+    await send({ type: "TOGGLE_SITE", hostname: "localhost" });
+    await hidden(trackerPage, "#tracked-first");
+    await trackerPage.evaluate(() => {
+      const node = document.querySelector("#tracked-first"); node.remove(); document.body.append(node);
+      node.dataset.changed = "yes";
+    });
+    await options.waitForTimeout(300);
+    assert.equal(await total(), baseline + 2);
+    await trackerPage.evaluate(() => document.querySelector("#tracked-first").replaceWith(document.querySelector("#tracked-first").cloneNode(true)));
+    await options.waitForFunction(async expected => (await chrome.storage.local.get("lifetimeBlocks")).lifetimeBlocks === expected, baseline + 3);
+    await options.locator("#lifetime-blocks").filter({ hasText: (baseline + 3).toLocaleString() }).waitFor();
+    const lifetimeBeforeRestart = await total();
+    pass("lifetime total counts dynamic and attribute matches once, deduplicates overlapping filters and reinsertions, and updates the UI");
+
     await fs.mkdir(artifacts, { recursive: true });
     await options.screenshot({ path: path.join(artifacts, "filter-manager.png"), fullPage: true });
     const savedCount = (await getState()).rules.length;
@@ -237,6 +269,9 @@ body{font:16px system-ui;margin:30px;background:#f2f5f3;color:#182a20}.block{pad
     await manager.goto(`chrome-extension://${id}/options.html`);
     await manager.waitForFunction(expected => document.querySelector("#count").textContent.startsWith(`${expected} saved`), savedCount);
     pass("the saved list survives a complete browser shutdown and restart");
+    const lifetimeAfterRestart = await manager.evaluate(async () => (await chrome.storage.local.get("lifetimeBlocks")).lifetimeBlocks);
+    assert.ok(lifetimeAfterRestart >= lifetimeBeforeRestart);
+    pass("global lifetime blocks survive a complete browser restart");
 
     assert.deepEqual(errors, [], "No uncaught page or extension UI errors");
     console.log(`\n${checks} browser checks passed in ${(await nextCDP.send("Browser.getVersion")).product}.`);

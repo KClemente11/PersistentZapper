@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Persistent Element Zapper",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Point, click, and permanently hide page elements with a local, editable filter list.",
   "minimum_chrome_version": "120",
   "permissions": ["storage", "activeTab", "scripting"],

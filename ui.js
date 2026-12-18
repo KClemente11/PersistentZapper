@@ -69,3 +69,23 @@ globalThis.ZapperUI = {
     container.append(node);
   }
 };
+
+// Keep statistics independent of filter state and imports. Updating the number
+// does not rebuild the filter list or interrupt an edit in progress.
+(() => {
+  const counter = document.getElementById("lifetime-blocks");
+  if (!counter) return;
+  let changed = false;
+  function render(value) {
+    counter.textContent = (Number.isSafeInteger(value) && value >= 0 ? value : 0).toLocaleString();
+  }
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.lifetimeBlocks) {
+      changed = true;
+      render(changes.lifetimeBlocks.newValue);
+    }
+  });
+  void chrome.storage.local.get("lifetimeBlocks").then(data => {
+    if (!changed) render(data.lifetimeBlocks);
+  }).catch(error => console.debug("Lifetime blocks:", error.message));
+})();

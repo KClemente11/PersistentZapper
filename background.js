@@ -13,6 +13,15 @@ function privileged(sender) {
 
 async function dispatch(message, sender) {
   if (sender.id !== chrome.runtime.id) throw new Error("Unrecognized sender.");
+  if (message.type === "RECORD_BLOCKS") {
+    if (!sender.tab || !sender.documentId || privileged(sender) || !/^https?:/.test(sender.url || "")) throw new Error("Missing page context.");
+    if (!Number.isSafeInteger(message.count) || message.count < 1) throw new Error("Invalid block count.");
+    const stored = (await chrome.storage.local.get("lifetimeBlocks")).lifetimeBlocks;
+    const previous = Number.isSafeInteger(stored) && stored >= 0 ? stored : 0;
+    const lifetimeBlocks = Math.min(Number.MAX_SAFE_INTEGER, previous + message.count);
+    await chrome.storage.local.set({ lifetimeBlocks });
+    return { lifetimeBlocks };
+  }
   if (message.type === "GET_STATE") return { state: await state() };
   if (message.type === "APPLY_CSS") {
     if (!sender.tab || !sender.documentId) throw new Error("Missing page context.");

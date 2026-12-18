@@ -6,6 +6,31 @@
   let appliedCSS = "";
   let desiredCSS = "";
   let syncing = false;
+  let trackingRules = [];
+  let scanTimer = null;
+  const countedElements = new WeakSet();
+
+  function scheduleBlockScan() {
+    if (!trackingRules.length || scanTimer !== null) return;
+    scanTimer = setTimeout(() => {
+      scanTimer = null;
+      const added = [];
+      for (const rule of trackingRules) {
+        try {
+          for (const element of document.querySelectorAll(rule.selector)) {
+            if (countedElements.has(element) || element === host || element === fallbackStyle) continue;
+            // Mark before reporting so overlapping selectors and queued scans
+            // cannot count the same DOM node twice in this document.
+            countedElements.add(element);
+            added.push(element);
+          }
+        } catch { /* Ignore unsupported selectors in older imported lists. */ }
+      }
+      if (added.length) void send({ type: "RECORD_BLOCKS", count: added.length }).catch(() => {
+        for (const element of added) countedElements.delete(element);
+      });
+    }, 100);
+  }
   let host = null;
   let cleanupPicker = null;
   const fallbackStyle = document.createElement("style");
@@ -22,7 +47,9 @@
   }
 
   async function setFilters(state) {
-    desiredCSS = R.cssFor(R.activeRules(R.readState(state), location.hostname));
+    trackingRules = R.activeRules(R.readState(state), location.hostname);
+    desiredCSS = R.cssFor(trackingRules);
+    scheduleBlockScan();
     fallbackStyle.textContent = desiredCSS;
     mountStyle();
     if (syncing) return;
@@ -33,7 +60,9 @@
         const response = await send({ type: "APPLY_CSS", css: next, previous: appliedCSS });
         if (response.stale) {
           const fresh = await chrome.storage.local.get("state");
-          desiredCSS = R.cssFor(R.activeRules(R.readState(fresh.state), location.hostname));
+          trackingRules = R.activeRules(R.readState(fresh.state), location.hostname);
+          desiredCSS = R.cssFor(trackingRules);
+          scheduleBlockScan();
           fallbackStyle.textContent = desiredCSS;
           continue;
         }
@@ -51,10 +80,11 @@
   });
   void chrome.storage.local.get("state").then(data => setFilters(data.state));
   const observer = new MutationObserver(() => {
+    scheduleBlockScan();
     mountStyle();
     if (host && !host.isConnected && document.documentElement) document.documentElement.append(host);
   });
-  observer.observe(document, { childList: true, subtree: true });
+  observer.observe(document, { childList: true, subtree: true, attributes: true });
 
   chrome.runtime.onMessage.addListener((message, _sender, respond) => {
     if (message.type === "TOGGLE_PICKER") {
